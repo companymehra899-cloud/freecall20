@@ -15,6 +15,7 @@ export default function App() {
   const [showAuth, setShowAuth] = useState(false);
   const [authName, setAuthName] = useState('Harish Singh');
   const [authEmail, setAuthEmail] = useState('harish@example.com');
+  const [modalData, setModalData] = useState<{ title: string; text: string } | null>(null);
 
   const friendsList = [
     { id: '1', name: 'Priya Sharma', friendCode: 'P102', lastMessage: 'Great practice session!', online: true },
@@ -98,8 +99,24 @@ export default function App() {
               )}
 
               {callState === 'IN_CALL' && (
-                <div className="flex-1 flex flex-col justify-between items-center py-8">
-                  <div className="text-center">
+                <div className="flex-1 flex flex-col justify-between items-center py-4">
+                  {/* Top Ad Banner for Free Users during Call */}
+                  {!isSubscribed && (
+                    <div className="w-full bg-[#121824]/90 border border-slate-700/60 rounded-2xl p-2.5 flex items-center justify-between shadow-md mb-2">
+                      <div className="flex items-center gap-2.5">
+                        <div className="w-8 h-8 bg-emerald-500/20 text-emerald-400 rounded-lg flex items-center justify-center font-bold text-[10px]">
+                          AD
+                        </div>
+                        <div className="text-left">
+                          <span className="text-[11px] font-bold text-slate-200 block">Upgrade to VIP Pass</span>
+                          <span className="text-[10px] text-slate-400">Remove call ads &amp; time limits</span>
+                        </div>
+                      </div>
+                      <span className="text-[10px] bg-amber-500/20 text-amber-400 font-semibold px-2 py-1 rounded-lg">AdMob</span>
+                    </div>
+                  )}
+
+                  <div className="text-center my-auto">
                     <div className="inline-block px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400 text-xs font-medium mb-3 border border-emerald-500/30">
                       ● Live P2P Voice Call
                     </div>
@@ -400,10 +417,61 @@ export default function App() {
 
                   <button 
                     onClick={() => setShowAuth(!showAuth)}
-                    className="w-full py-3 bg-[#161f30] text-slate-200 font-semibold rounded-xl border border-slate-700 hover:bg-slate-800 transition text-sm"
+                    className="w-full py-3 bg-[#161f30] text-slate-200 font-semibold rounded-xl border border-slate-700 hover:bg-slate-800 transition text-sm mb-4"
                   >
                     Edit Profile & Account
                   </button>
+                </div>
+
+                {/* Play Store Compliant Links Card */}
+                <div className="bg-[#111827] border border-slate-800 p-4 rounded-3xl space-y-3">
+                  <div 
+                    onClick={() => setModalData({
+                      title: "Privacy Policy",
+                      text: "SpeakFree respects your privacy. We do not store or record any voice calls. All P2P audio sessions are encrypted end-to-end between participants. Account emails are stored securely in Firebase Firestore solely for authentication."
+                    })}
+                    className="flex items-center justify-between p-2 hover:bg-slate-800/50 rounded-xl cursor-pointer transition"
+                  >
+                    <span className="text-sm font-medium text-slate-200">Privacy Policy</span>
+                    <span className="text-xs text-emerald-400 font-medium">View &gt;</span>
+                  </div>
+                  <div 
+                    onClick={() => setModalData({
+                      title: "Terms & Conditions",
+                      text: "By using SpeakFree, you agree to maintain respectful, polite English conversation. Any abuse, harassment, or inappropriate behavior will result in an immediate and permanent account ban."
+                    })}
+                    className="flex items-center justify-between p-2 hover:bg-slate-800/50 rounded-xl cursor-pointer transition"
+                  >
+                    <span className="text-sm font-medium text-slate-200">Terms & Conditions</span>
+                    <span className="text-xs text-emerald-400 font-medium">View &gt;</span>
+                  </div>
+                  <div 
+                    onClick={() => setModalData({
+                      title: "Data Safety",
+                      text: "Data Safety: App collects email address for authentication and temporary matchmaking tokens. Signaling records are instantly deleted upon call connection. No data is shared with third parties."
+                    })}
+                    className="flex items-center justify-between p-2 hover:bg-slate-800/50 rounded-xl cursor-pointer transition"
+                  >
+                    <span className="text-sm font-medium text-slate-200">Data Safety</span>
+                    <span className="text-xs text-emerald-400 font-medium">Secure &gt;</span>
+                  </div>
+                  <div 
+                    onClick={() => setModalData({
+                      title: "Blocked Users",
+                      text: "You currently have 0 blocked users. When you block someone during a call, their ID will appear here and they will no longer be able to match with you."
+                    })}
+                    className="flex items-center justify-between p-2 hover:bg-slate-800/50 rounded-xl cursor-pointer transition"
+                  >
+                    <span className="text-sm font-medium text-slate-200">Blocked Users</span>
+                    <span className="text-xs text-slate-400 font-medium">0 Blocked &gt;</span>
+                  </div>
+                  <div 
+                    onClick={() => window.location.href = "mailto:support@speakfree.app?subject=SpeakFree%20Support"}
+                    className="flex items-center justify-between p-2 hover:bg-slate-800/50 rounded-xl cursor-pointer transition"
+                  >
+                    <span className="text-sm font-medium text-slate-200">Support Mail</span>
+                    <span className="text-xs text-emerald-400 font-medium">support@speakfree.app &gt;</span>
+                  </div>
                 </div>
               </div>
             )}
@@ -441,6 +509,22 @@ export default function App() {
               <span className="text-[10px] font-medium">Profile</span>
             </button>
           </div>
+
+          {/* Modal Popup Overlay */}
+          {modalData && (
+            <div className="absolute inset-0 bg-black/70 backdrop-blur-xs z-50 flex items-center justify-center p-6 animate-fadeIn">
+              <div className="bg-[#111827] border border-slate-800 rounded-3xl p-6 w-full max-w-xs shadow-2xl space-y-4">
+                <h3 className="text-lg font-bold text-white">{modalData.title}</h3>
+                <p className="text-xs text-slate-300 leading-relaxed">{modalData.text}</p>
+                <button 
+                  onClick={() => setModalData(null)}
+                  className="w-full py-3 bg-emerald-500 text-slate-950 font-bold rounded-xl hover:bg-emerald-400 transition text-sm"
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+          )}
 
         </div>
       </div>

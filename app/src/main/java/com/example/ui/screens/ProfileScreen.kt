@@ -104,6 +104,47 @@ fun ProfileScreen(
     )
     val avatarColor = avatarGradients[user.avatarColorIndex % avatarGradients.size]
 
+    var activeDialog by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<String?>(null) }
+
+    if (activeDialog != null) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { activeDialog = null },
+            title = {
+                Text(
+                    text = when(activeDialog) {
+                        "PRIVACY" -> "Privacy Policy"
+                        "TERMS" -> "Terms & Conditions"
+                        "SAFETY" -> "Data Safety"
+                        "BLOCKED" -> "Blocked Users"
+                        else -> "Information"
+                    },
+                    color = TextPrimary,
+                    fontWeight = FontWeight.Bold
+                )
+            },
+            text = {
+                Text(
+                    text = when(activeDialog) {
+                        "PRIVACY" -> "SpeakFree respects your privacy. We do not store or record any voice calls. All P2P audio sessions are encrypted end-to-end. Account emails are stored securely in Firebase Firestore solely for authentication."
+                        "TERMS" -> "By using SpeakFree, you agree to maintain respectful, polite English conversation. Any abuse, harassment, or inappropriate behavior will result in an immediate and permanent account ban."
+                        "SAFETY" -> "Data Safety: App collects email address for authentication and temporary matchmaking tokens. Signaling records are instantly deleted upon call connection. No data is shared with third parties."
+                        "BLOCKED" -> "You currently have 0 blocked users. When you block someone during a call, their ID will appear here and they will no longer be able to match with you."
+                        else -> ""
+                    },
+                    color = TextSecondary,
+                    fontSize = 14.sp
+                )
+            },
+            confirmButton = {
+                androidx.compose.material3.TextButton(onClick = { activeDialog = null }) {
+                    Text(text = "Close", color = EmeraldAccent, fontWeight = FontWeight.Bold)
+                }
+            },
+            containerColor = DarkSurface,
+            shape = RoundedCornerShape(20.dp)
+        )
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -387,6 +428,75 @@ fun ProfileScreen(
                         fontWeight = FontWeight.SemiBold
                     )
                 }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // Play Store Compliant Links: Privacy Policy, Terms & Conditions, Data Safety, Blocked Users, Support Mail
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(16.dp))
+                .background(DarkSurface)
+                .border(1.dp, DarkBorder, RoundedCornerShape(16.dp))
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { activeDialog = "PRIVACY" },
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(text = "Privacy Policy", color = TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                Text(text = "View >", color = EmeraldAccent, fontSize = 13.sp)
+            }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { activeDialog = "TERMS" },
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(text = "Terms & Conditions", color = TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                Text(text = "View >", color = EmeraldAccent, fontSize = 13.sp)
+            }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { activeDialog = "SAFETY" },
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(text = "Data Safety", color = TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                Text(text = "Secure >", color = EmeraldAccent, fontSize = 13.sp)
+            }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { activeDialog = "BLOCKED" },
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(text = "Blocked Users", color = TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                Text(text = "0 Blocked >", color = TextSecondary, fontSize = 13.sp)
+            }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { 
+                        val emailIntent = android.content.Intent(android.content.Intent.ACTION_SENDTO).apply {
+                            data = android.net.Uri.parse("mailto:support@speakfree.app?subject=SpeakFree%20Support")
+                        }
+                        runCatching { context.startActivity(emailIntent) }
+                    },
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(text = "Support Mail", color = TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                Text(text = "support@speakfree.app >", color = EmeraldAccent, fontSize = 13.sp)
             }
         }
 
