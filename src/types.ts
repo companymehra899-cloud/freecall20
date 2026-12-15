@@ -1,22 +1,25 @@
+export type AppTab = 'home' | 'friends' | 'subscription' | 'profile' | 'HOME' | 'FRIENDS' | 'SUBSCRIPTION' | 'PROFILE';
+
 export type CallState = 'IDLE' | 'SEARCHING' | 'CONNECTING' | 'IN_CALL' | 'ENDED' | 'ERROR';
-export type AppTab = 'HOME' | 'FRIENDS' | 'SUBSCRIPTION' | 'PROFILE';
-export type AuthStep = 'LOGIN' | 'SIGNUP';
+
+export type AuthStep = 'EMAIL' | 'OTP' | 'SUCCESS' | 'LOGIN' | 'SIGNUP';
 
 export interface UserAccount {
   userId: string;
-  displayName: string;
-  phoneNumber: string;
-  email: string;
   friendCode: string;
+  displayName: string;
+  email: string;
+  phoneNumber?: string;
   isGuest: boolean;
   isSubscribed: boolean;
-  subscriptionExpiryDate: string;
-  googlePlayOrderId: string;
-  streakDays: number;
-  avatarColorIndex: number;
-  profileImageUri: string | null;
-  totalCallsMade: number;
+  subscriptionExpiryDate?: string | null;
+  googlePlayOrderId?: string | null;
+  avatarUri?: string | null;
+  avatarColorIndex?: number;
+  profileImageUri?: string | null;
   totalTalkTimeSeconds: number;
+  totalCallsMade?: number;
+  streakDays: number;
 }
 
 export interface Friend {
@@ -39,13 +42,5 @@ export interface ChatMessage {
   text: string;
   timeFormatted: string;
 }
-
-export const AVATAR_GRADIENTS = [
-  '#3B82F6',
-  '#10B981',
-  '#8B5CF6',
-  '#F59E0B',
-  '#EC4899',
-];
 
 export const MAX_FREE_CALL_SECONDS = 600;

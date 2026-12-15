@@ -155,8 +155,9 @@ dependencies {
   // WebRTC P2P Audio Streaming
   implementation(libs.stream.webrtc)
 
-  // In-App Purchase / Google Play Billing
+  // In-App Purchase / Google Play Billing & AdMob Ads
   implementation(libs.play.billing)
+  implementation(libs.play.services.ads)
 
   // Coroutines
   implementation(libs.kotlinx.coroutines.android)

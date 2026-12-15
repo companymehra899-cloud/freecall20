@@ -12,9 +12,9 @@
     "noEmit": true,
     "jsx": "react-jsx",
     "strict": false,
-    "paths": {
-      "@/*": ["./src/*"]
-    }
+    "noUnusedLocals": false,
+    "noUnusedParameters": false,
+    "noFallthroughCasesInSwitch": true
   },
   "include": ["src"]
 }
