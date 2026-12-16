@@ -759,9 +759,31 @@ fun CallEndedScreen(
             .statusBarsPadding()
             .navigationBarsPadding()
             .padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.Start
+        ) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .background(DarkSurfaceElevated)
+                    .clickable { onDone() }
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = "Back",
+                    tint = TextPrimary,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.weight(0.2f))
+
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
@@ -808,7 +830,7 @@ fun CallEndedScreen(
                     .padding(vertical = 14.dp)
             ) {
                 Text(
-                    text = "🎙️ Start Next Free Call",
+                    text = "🎙️ Call Again",
                     color = Color.Black,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold
@@ -848,16 +870,18 @@ fun CallEndedScreen(
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(14.dp))
                     .background(EmeraldAccent)
-                    .clickable { onDone() }
+                    .clickable { onStartNextCall() }
                     .padding(vertical = 14.dp)
             ) {
                 Text(
-                    text = "Back to home",
+                    text = "Call Again",
                     color = Color.Black,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold
                 )
             }
         }
+
+        Spacer(modifier = Modifier.weight(0.3f))
     }
 }

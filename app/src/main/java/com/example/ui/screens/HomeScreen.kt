@@ -425,6 +425,51 @@ fun HomeScreen(
             }
         }
 
+        // AdMob Banner Ad for Free Users on Home Screen
+        if (!user.isSubscribed) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(DarkSurface)
+                    .border(1.dp, DarkBorder, RoundedCornerShape(16.dp))
+                    .padding(14.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Box(
+                            contentAlignment = Alignment.Center,
+                            modifier = Modifier
+                                .size(36.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(EmeraldAccent.copy(alpha = 0.2f))
+                        ) {
+                            Text(text = "AD", color = EmeraldAccent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        }
+                        Column {
+                            Text(text = "Upgrade to VIP Pass", color = TextPrimary, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                            Text(text = "Remove ads & enjoy unlimited calls", color = TextMuted, fontSize = 11.sp)
+                        }
+                    }
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(Color(0x33F59E0B))
+                            .padding(horizontal = 10.dp, vertical = 6.dp)
+                    ) {
+                        Text(text = "AdMob", color = GoldAccent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+        }
+
         Spacer(modifier = Modifier.height(12.dp))
     }
 }
