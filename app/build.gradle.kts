@@ -91,12 +91,6 @@ android {
     }
   }
 
-  // Strip UI strings for locales the app does not ship, removing AndroidX /
-  // Firebase / Play Services translations and trimming hundreds of KB.
-  androidResources {
-    localeFilters += listOf("en", "hi")
-  }
-
   // Produce one APK per CPU architecture so each download only carries its own
   // WebRTC native libraries instead of bundling both ABIs together.
   splits {
