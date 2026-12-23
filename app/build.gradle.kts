@@ -95,10 +95,10 @@ android {
   // WebRTC native libraries instead of bundling both ABIs together.
   splits {
     abi {
-      isEnable = true
+      isEnable = false
       reset()
       include("arm64-v8a", "armeabi-v7a")
-      isUniversalApk = false
+      isUniversalApk = true
     }
   }
 
