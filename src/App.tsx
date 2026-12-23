@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Mic, MicOff, Volume2, VolumeX, Users, User, Crown, Phone, PhoneOff, MessageSquare, Shield, Star, Sparkles, Send, ArrowLeft, CheckCircle2, Flame, Globe } from 'lucide-react';
+import { Mic, MicOff, Volume2, VolumeX, Users, User, Crown, Phone, PhoneOff, MessageSquare, Shield, Star, Sparkles, Send, ArrowLeft, CheckCircle2, Flame, Globe, UserPlus, Copy, Check } from 'lucide-react';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<'home' | 'friends' | 'subscription' | 'profile'>('home');
@@ -16,12 +16,20 @@ export default function App() {
   const [authName, setAuthName] = useState('Harish Singh');
   const [authEmail, setAuthEmail] = useState('harish@example.com');
   const [modalData, setModalData] = useState<{ title: string; text: string } | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
+  const [friendCodeInput, setFriendCodeInput] = useState('');
+  const [showAddFriend, setShowAddFriend] = useState(false);
 
-  const friendsList = [
+  const [friendsList, setFriendsList] = useState([
     { id: '1', name: 'Priya Sharma', friendCode: 'P102', lastMessage: 'Great practice session!', online: true },
     { id: '2', name: 'Alex Johnson', friendCode: 'A205', lastMessage: 'See you tomorrow at 8 PM', online: true },
-    { id: '3', name: 'Rahul Verma', friendCode: 'R311', lastMessage: 'Let practice idioms.', online: false }
-  ];
+    { id: '3', name: 'Rahul Verma', friendCode: 'R311', lastMessage: 'Let us practice idioms.', online: false }
+  ]);
+
+  const showToast = (msg: string) => {
+    setToast(msg);
+    setTimeout(() => setToast(null), 3000);
+  };
 
   // Call duration timer
   useEffect(() => {
@@ -42,7 +50,8 @@ export default function App() {
     setPartnerLabel('Anonymous Partner');
     setTimeout(() => {
       setCallState('IN_CALL');
-      setPartnerLabel('Learner #8492');
+      setPartnerLabel(isSubscribed ? 'VIP Partner #9482 (Native Speaker)' : 'Learner #8492');
+      showToast('Connected to speaking partner!');
     }, 2500);
   };
 
@@ -53,11 +62,20 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#05070a] text-slate-100 flex flex-col items-center justify-center p-2 sm:p-4">
+    <div className="min-h-screen bg-[#05070a] text-slate-100 flex flex-col items-center justify-center p-2 sm:p-4 font-sans">
+      
+      {/* Toast Notification */}
+      {toast && (
+        <div className="fixed top-5 z-50 bg-emerald-500 text-slate-950 font-bold px-4 py-2.5 rounded-2xl shadow-2xl flex items-center gap-2 animate-bounce">
+          <Sparkles className="w-4 h-4" />
+          <span className="text-xs">{toast}</span>
+        </div>
+      )}
+
       {/* Top Banner Notice */}
       <div className="w-full max-w-md bg-[#111827] border border-emerald-500/30 rounded-xl p-3 mb-3 text-center text-xs text-emerald-400 flex items-center justify-center gap-2 shadow-lg">
         <Sparkles className="w-4 h-4 text-emerald-400 animate-pulse" />
-        <span>Web Preview Simulator active • Native Android Code in <code className="bg-slate-800 px-1 py-0.5 rounded text-slate-200">/app/</code></span>
+        <span>SpeakFree Android Simulator • Kotlin Code in <code className="bg-slate-800 px-1 py-0.5 rounded text-slate-200">/app/</code></span>
       </div>
 
       {/* Android Phone Frame */}
@@ -296,7 +314,11 @@ export default function App() {
                   <h3 className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Popular Topics</h3>
                   <div className="grid grid-cols-2 gap-2.5">
                     {['Travel & Culture', 'Business English', 'Daily Routine', 'Tech & AI'].map((topic, i) => (
-                      <div key={i} className="bg-[#111827] border border-slate-800 p-3.5 rounded-2xl hover:border-emerald-500/40 transition cursor-pointer">
+                      <div 
+                        key={i} 
+                        onClick={() => { startFindingPartner(); showToast(`Topic selected: ${topic}`); }}
+                        className="bg-[#111827] border border-slate-800 p-3.5 rounded-2xl hover:border-emerald-500/40 transition cursor-pointer"
+                      >
                         <span className="text-xs font-medium text-slate-200">💬 {topic}</span>
                       </div>
                     ))}
@@ -328,31 +350,69 @@ export default function App() {
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <h2 className="text-lg font-bold text-white">Study Friends</h2>
-                  <span className="text-xs text-slate-400">{friendsList.length} Connected</span>
+                  <button 
+                    onClick={() => setShowAddFriend(true)}
+                    className="px-3 py-1.5 bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 rounded-xl text-xs font-semibold flex items-center gap-1.5 hover:bg-emerald-500/30 transition"
+                  >
+                    <UserPlus className="w-3.5 h-3.5" />
+                    <span>Add Friend</span>
+                  </button>
                 </div>
+
+                {showAddFriend && (
+                  <div className="bg-[#111827] border border-emerald-500/30 p-3 rounded-2xl space-y-2.5 animate-fadeIn">
+                    <span className="text-xs text-slate-300 block font-medium">Enter Friend Code (e.g., F502)</span>
+                    <div className="flex gap-2">
+                      <input 
+                        type="text"
+                        value={friendCodeInput}
+                        onChange={e => setFriendCodeInput(e.target.value)}
+                        placeholder="e.g. A991"
+                        className="flex-1 bg-[#161f30] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white uppercase focus:outline-none focus:border-emerald-500 font-mono"
+                      />
+                      <button 
+                        onClick={() => {
+                          if (friendCodeInput.trim()) {
+                            setFriendsList([...friendsList, { id: Date.now().toString(), name: `Learner (${friendCodeInput})`, friendCode: friendCodeInput.toUpperCase(), lastMessage: 'Added as study friend', online: true }]);
+                            setFriendCodeInput('');
+                            setShowAddFriend(false);
+                            showToast('Friend added successfully!');
+                          }
+                        }}
+                        className="px-4 bg-emerald-500 text-slate-950 font-bold rounded-xl text-xs hover:bg-emerald-400 transition"
+                      >
+                        Add
+                      </button>
+                    </div>
+                  </div>
+                )}
 
                 <div className="space-y-2.5">
                   {friendsList.map(friend => (
                     <div key={friend.id} className="bg-[#111827] border border-slate-800 p-3.5 rounded-2xl flex items-center justify-between">
                       <div className="flex items-center gap-3">
-                        <div className="w-11 h-11 rounded-full bg-emerald-500/20 text-emerald-400 font-bold flex items-center justify-center border border-emerald-500/30">
+                        <div className="w-11 h-11 rounded-full bg-emerald-500/20 text-emerald-400 font-bold flex items-center justify-center border border-emerald-500/30 relative">
                           {friend.name.charAt(0)}
+                          {friend.online && <span className="absolute bottom-0 right-0 w-3 h-3 bg-emerald-500 border-2 border-[#111827] rounded-full"></span>}
                         </div>
                         <div>
-                          <h4 className="font-semibold text-white text-sm">{friend.name}</h4>
+                          <div className="flex items-center gap-1.5">
+                            <h4 className="font-semibold text-white text-sm">{friend.name}</h4>
+                            <span className="text-[10px] text-slate-400 font-mono bg-slate-800 px-1.5 rounded">{friend.friendCode}</span>
+                          </div>
                           <p className="text-xs text-slate-400">{friend.lastMessage}</p>
                         </div>
                       </div>
                       <div className="flex items-center gap-2">
                         <button 
                           onClick={() => setActiveChatFriend(friend)}
-                          className="p-2 bg-[#161f30] text-slate-300 hover:text-emerald-400 rounded-xl border border-slate-700"
+                          className="p-2 bg-[#161f30] text-slate-300 hover:text-emerald-400 rounded-xl border border-slate-700 transition"
                         >
                           <MessageSquare className="w-4 h-4" />
                         </button>
                         <button 
                           onClick={startFindingPartner}
-                          className="p-2 bg-emerald-500/20 text-emerald-400 rounded-xl border border-emerald-500/30"
+                          className="p-2 bg-emerald-500/20 text-emerald-400 rounded-xl border border-emerald-500/30 transition hover:bg-emerald-500/30"
                         >
                           <Phone className="w-4 h-4" />
                         </button>
@@ -366,12 +426,12 @@ export default function App() {
             {/* SUBSCRIPTION TAB */}
             {activeTab === 'subscription' && (
               <div className="space-y-4">
-                <div className="bg-gradient-to-br from-[#111827] to-[#1e1b18] border border-amber-500/30 rounded-3xl p-5 text-center">
+                <div className="bg-gradient-to-br from-[#111827] to-[#1e1b18] border border-amber-500/30 rounded-3xl p-5 text-center shadow-xl">
                   <div className="w-12 h-12 bg-amber-500/20 text-amber-400 rounded-2xl flex items-center justify-center mx-auto mb-3 border border-amber-500/30">
                     <Crown className="w-6 h-6" />
                   </div>
                   <h2 className="text-lg font-bold text-white mb-1">VIP Unlimited Pass</h2>
-                  <p className="text-xs text-slate-300 mb-4">Remove 10-minute free call limits and unlock priority global matching.</p>
+                  <p className="text-xs text-slate-300 mb-4">Remove 10-minute free call limits and unlock priority global matching via Google Play Billing v7.</p>
                   
                   <div className="bg-[#0b0f17] p-4 rounded-2xl border border-slate-800 mb-4 text-left space-y-2">
                     <div className="flex items-center gap-2 text-xs text-slate-200">
@@ -382,10 +442,17 @@ export default function App() {
                       <Star className="w-4 h-4 text-amber-400 fill-amber-400" />
                       <span>Priority P2P server connection</span>
                     </div>
+                    <div className="flex items-center gap-2 text-xs text-slate-200">
+                      <Star className="w-4 h-4 text-amber-400 fill-amber-400" />
+                      <span>Zero AdMob banner interruptions</span>
+                    </div>
                   </div>
 
                   <button 
-                    onClick={() => setIsSubscribed(true)}
+                    onClick={() => {
+                      setIsSubscribed(true);
+                      showToast('VIP Pass activated via Google Play Billing v7!');
+                    }}
                     className="w-full py-3.5 bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 font-bold rounded-xl shadow-lg hover:opacity-95 transition"
                   >
                     {isSubscribed ? '✓ VIP Active (Google Play v7)' : 'Upgrade for ₹299 / month'}
@@ -409,15 +476,18 @@ export default function App() {
                       <span className="text-xs text-slate-400 block">Total Practice</span>
                       <span className="text-lg font-bold text-emerald-400">42 mins</span>
                     </div>
-                    <div className="bg-[#0b0f17] p-3 rounded-2xl border border-slate-800 text-center">
-                      <span className="text-xs text-slate-400 block">Friend Code</span>
+                    <div 
+                      onClick={() => { navigator.clipboard?.writeText('FR842'); showToast('Friend Code copied!'); }}
+                      className="bg-[#0b0f17] p-3 rounded-2xl border border-slate-800 text-center cursor-pointer hover:border-emerald-500/40 transition"
+                    >
+                      <span className="text-xs text-slate-400 block flex items-center justify-center gap-1">Friend Code <Copy className="w-3 h-3" /></span>
                       <span className="text-lg font-bold text-white font-mono">FR842</span>
                     </div>
                   </div>
 
                   <button 
-                    onClick={() => setShowAuth(!showAuth)}
-                    className="w-full py-3 bg-[#161f30] text-slate-200 font-semibold rounded-xl border border-slate-700 hover:bg-slate-800 transition text-sm mb-4"
+                    onClick={() => setShowAuth(true)}
+                    className="w-full py-3 bg-[#161f30] text-slate-200 font-semibold rounded-xl border border-slate-700 hover:bg-slate-800 transition text-sm mb-2"
                   >
                     Edit Profile & Account
                   </button>
@@ -509,6 +579,49 @@ export default function App() {
               <span className="text-[10px] font-medium">Profile</span>
             </button>
           </div>
+
+          {/* Edit Profile Modal */}
+          {showAuth && (
+            <div className="absolute inset-0 bg-black/70 backdrop-blur-xs z-50 flex items-center justify-center p-6 animate-fadeIn">
+              <div className="bg-[#111827] border border-slate-800 rounded-3xl p-6 w-full max-w-xs shadow-2xl space-y-4">
+                <h3 className="text-lg font-bold text-white">Edit Profile</h3>
+                <div className="space-y-3">
+                  <div>
+                    <label className="text-xs text-slate-400 block mb-1">Display Name</label>
+                    <input 
+                      type="text"
+                      value={authName}
+                      onChange={e => setAuthName(e.target.value)}
+                      className="w-full bg-[#161f30] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs text-slate-400 block mb-1">Email Address</label>
+                    <input 
+                      type="email"
+                      value={authEmail}
+                      onChange={e => setAuthEmail(e.target.value)}
+                      className="w-full bg-[#161f30] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500"
+                    />
+                  </div>
+                </div>
+                <div className="flex gap-2 pt-2">
+                  <button 
+                    onClick={() => setShowAuth(false)}
+                    className="flex-1 py-2.5 bg-[#161f30] text-slate-300 font-semibold rounded-xl text-xs hover:bg-slate-800 transition"
+                  >
+                    Cancel
+                  </button>
+                  <button 
+                    onClick={() => { setShowAuth(false); showToast('Profile updated successfully!'); }}
+                    className="flex-1 py-2.5 bg-emerald-500 text-slate-950 font-bold rounded-xl text-xs hover:bg-emerald-400 transition"
+                  >
+                    Save
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
 
           {/* Modal Popup Overlay */}
           {modalData && (
